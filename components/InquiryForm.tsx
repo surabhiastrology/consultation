@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, LoaderCircle, LockKeyhole } from "lucide-react";
 import { Checkbox, MenuItem, Select, TextField } from "@mui/material";
 import { MobileDatePicker } from "@mui/x-date-pickers/MobileDatePicker";
 import { MobileTimePicker } from "@mui/x-date-pickers/MobileTimePicker";
@@ -120,15 +120,16 @@ export function InquiryForm({
   onBusyChange,
   selectedService,
   selectedUrgent = false,
+  onSuccess,
 }: {
   onBusyChange: (busy: boolean) => void;
+  onSuccess?: () => void;
   selectedService?: ConsultationService;
   selectedUrgent?: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [state, setState] = useState<"idle" | "sending" | "success">("idle");
-  const [confirmationSent, setConfirmationSent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending">("idle");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const sending = useRef(false);
@@ -255,9 +256,8 @@ export function InquiryForm({
         setState("idle");
         return;
       }
-      setConfirmationSent(result.confirmationSent === true);
-      setState("success");
       window.dispatchEvent(new CustomEvent("surabhi:lead-success"));
+      onSuccess?.();
       router.replace("/thank-you");
     } catch {
       setError("We could not send your inquiry. Please check your connection and try again.");
@@ -266,28 +266,6 @@ export function InquiryForm({
       sending.current = false;
       onBusyChange(false);
     }
-  }
-
-  if (state === "success") {
-    return (
-      <div className={styles.success} role="status">
-        <CheckCircle2 size={46} strokeWidth={1.5} />
-        <h3>Thank you for reaching out.</h3>
-        <p>
-          Your inquiry has been sent to the Surabhi Astrology team. They will review it and contact
-          you to discuss the consultation and a suitable time.
-        </p>
-        <p className={styles.successFine}>
-          {confirmationSent
-            ? "A confirmation email has been sent to the address you provided."
-            : "We could not send a confirmation email. Please do not submit again; the team has your inquiry and will contact you directly."}
-        </p>
-        <p className={styles.successFine}>
-          Your preferred time is not a confirmed booking. Please wait for personal confirmation from
-          the team.
-        </p>
-      </div>
-    );
   }
 
   return (
@@ -781,6 +759,7 @@ export function InquiryForm({
             type={step === 2 ? "submit" : "button"}
             onClick={step < 2 ? advance : undefined}
             disabled={state === "sending"}
+            aria-busy={state === "sending"}
           >
             <span>
               {state === "sending"
@@ -790,7 +769,11 @@ export function InquiryForm({
                   : "Continue"}
             </span>
             <span className={styles.submitIcon}>
-              <ArrowUpRight size={18} />
+              {state === "sending" ? (
+                <LoaderCircle className={styles.submitSpinner} size={18} aria-hidden="true" />
+              ) : (
+                <ArrowUpRight size={18} />
+              )}
             </span>
           </button>
         </div>

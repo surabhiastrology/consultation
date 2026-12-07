@@ -361,6 +361,14 @@
   opacity: 0.65;
   cursor: wait;
 }
+.submitSpinner {
+  animation: inquiry-submit-spin 900ms linear infinite;
+}
+@keyframes inquiry-submit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .submitIcon {
   display: grid;
   width: 37px;
@@ -465,5 +473,11 @@
   }
   .success h3 {
     font-size: 37px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submitSpinner {
+    animation: none;
   }
 }

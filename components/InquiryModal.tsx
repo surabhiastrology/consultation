@@ -54,6 +54,7 @@ export function InquiryModalProvider({ children }: Readonly<{ children: ReactNod
         <InquiryForm
           key={formInstance}
           onBusyChange={setBusy}
+          onSuccess={() => setOpen(false)}
           selectedService={selectedService}
           selectedUrgent={selectedUrgent}
         />

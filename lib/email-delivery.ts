@@ -23,10 +23,17 @@ export async function deliverInquiryEmails(
   send: (message: NotificationEmail) => Promise<{ data: { id: string } | null; error: unknown }>,
   teamMessage: NotificationEmail,
   customerMessage: NotificationEmail,
-): Promise<{ leadAccepted: boolean; confirmationAccepted: boolean }> {
+  scheduleAfterResponse: (work: () => Promise<void>) => void,
+): Promise<{ leadAccepted: boolean }> {
   const leadAccepted = await emailAccepted(send, teamMessage);
-  if (!leadAccepted) return { leadAccepted: false, confirmationAccepted: false };
+  if (!leadAccepted) return { leadAccepted: false };
 
-  const confirmationAccepted = await emailAccepted(send, customerMessage);
-  return { leadAccepted: true, confirmationAccepted };
+  scheduleAfterResponse(async () => {
+    const confirmationAccepted = await emailAccepted(send, customerMessage);
+    if (!confirmationAccepted) {
+      console.warn("Inquiry was accepted, but the confirmation email was not accepted by Resend.");
+    }
+  });
+
+  return { leadAccepted: true };
 }

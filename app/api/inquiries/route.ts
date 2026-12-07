@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { inquirySchema } from "@/lib/inquiry";
 import { confirmationEmail, inquiryEmail } from "@/lib/inquiry-email";
@@ -64,6 +64,7 @@ export async function POST(request: Request) {
       html: confirmation.html,
       text: confirmation.text,
     },
+    (work) => after(work),
   );
   if (!delivery.leadAccepted)
     return NextResponse.json(
@@ -73,8 +74,5 @@ export async function POST(request: Request) {
       },
       { status: 502 },
     );
-  if (!delivery.confirmationAccepted) {
-    console.warn("Inquiry was accepted, but the confirmation email was not accepted by Resend.");
-  }
-  return NextResponse.json({ success: true, confirmationSent: delivery.confirmationAccepted });
+  return NextResponse.json({ success: true });
 }

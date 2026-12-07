@@ -157,10 +157,12 @@ test("reports success only when the email provider accepts the notification", as
   );
 });
 
-test("sends the visitor confirmation only after the team email is accepted", async () => {
+test("schedules the visitor confirmation after the team email is accepted", async () => {
   const teamMessage = { to: ["team@example.com"] };
   const customerMessage = { to: ["visitor@example.com"] };
   const sent = [];
+  const scheduled = [];
+  const schedule = (work) => scheduled.push(work);
 
   const rejectedTeam = await deliverInquiryEmails(
     async (message) => {
@@ -169,21 +171,26 @@ test("sends the visitor confirmation only after the team email is accepted", asy
     },
     teamMessage,
     customerMessage,
+    schedule,
   );
-  assert.deepEqual(rejectedTeam, { leadAccepted: false, confirmationAccepted: false });
+  assert.deepEqual(rejectedTeam, { leadAccepted: false });
   assert.deepEqual(sent, ["team@example.com"]);
+  assert.equal(scheduled.length, 0);
 
   sent.length = 0;
-  const rejectedConfirmation = await deliverInquiryEmails(
+  const acceptedTeam = await deliverInquiryEmails(
     async (message) => {
       sent.push(message.to[0]);
-      return message === teamMessage
-        ? { data: { id: "team-id" }, error: null }
-        : { data: null, error: new Error("rejected") };
+      return { data: { id: "accepted-id" }, error: null };
     },
     teamMessage,
     customerMessage,
+    schedule,
   );
-  assert.deepEqual(rejectedConfirmation, { leadAccepted: true, confirmationAccepted: false });
+  assert.deepEqual(acceptedTeam, { leadAccepted: true });
+  assert.deepEqual(sent, ["team@example.com"]);
+  assert.equal(scheduled.length, 1);
+
+  await scheduled[0]();
   assert.deepEqual(sent, ["team@example.com", "visitor@example.com"]);
 });

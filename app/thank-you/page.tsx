@@ -25,6 +25,9 @@ export default function ThankYouPage() {
           The Surabhi Astrology team has received your consultation inquiry. They will review your
           details and contact you to discuss the consultation and a suitable time.
         </p>
+        <p className={styles.copy}>
+          A confirmation email is being sent to the address you provided.
+        </p>
         <p className={styles.note}>
           Your preferred time is not a confirmed booking. The team will personally confirm the
           appointment details with you.
