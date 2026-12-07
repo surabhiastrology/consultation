@@ -1,0 +1,91 @@
+.page {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 12% 8%, #e8d1a344, transparent 38%),
+    radial-gradient(ellipse at 90% 95%, #b78a3b20, transparent 36%), var(--color-ivory);
+}
+.card {
+  width: min(100%, 760px);
+  padding: clamp(32px, 7vw, 72px);
+  border: 1px solid #d8bd7c;
+  border-radius: 22px;
+  background: #fffdf8;
+  box-shadow: 0 24px 70px #4322081b;
+  text-align: center;
+}
+.brand {
+  display: inline-block;
+  margin-bottom: 36px;
+  color: #17345c;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+.mark {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 24px;
+  place-items: center;
+  border: 1px solid #688963;
+  border-radius: 50%;
+  color: #55784f;
+}
+.eyebrow {
+  margin: 0 0 12px;
+  color: #a36a21;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.card h1 {
+  margin: 0;
+  color: #4a2410;
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 7vw, 58px);
+  font-weight: 500;
+  line-height: 1.08;
+}
+.copy {
+  max-width: 570px;
+  margin: 22px auto 0;
+  color: #695b4f;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.note {
+  max-width: 550px;
+  margin: 22px auto 0;
+  color: #986526;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+  padding: 13px 20px;
+  border: 1px solid #800000;
+  border-radius: 999px;
+  background: #800000;
+  color: #fff9ef;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 160ms ease;
+}
+.homeLink:hover {
+  background: #4a0404;
+}
+@media (max-width: 540px) {
+  .card {
+    border-radius: 16px;
+  }
+  .brand {
+    margin-bottom: 28px;
+  }
+}

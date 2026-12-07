@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, LockKeyhole } from "lucide-react";
 import { Checkbox, MenuItem, Select, TextField } from "@mui/material";
 import { MobileDatePicker } from "@mui/x-date-pickers/MobileDatePicker";
@@ -124,6 +125,7 @@ export function InquiryForm({
   selectedService?: ConsultationService;
   selectedUrgent?: boolean;
 }) {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [state, setState] = useState<"idle" | "sending" | "success">("idle");
   const [confirmationSent, setConfirmationSent] = useState(false);
@@ -256,6 +258,7 @@ export function InquiryForm({
       setConfirmationSent(result.confirmationSent === true);
       setState("success");
       window.dispatchEvent(new CustomEvent("surabhi:lead-success"));
+      router.replace("/thank-you");
     } catch {
       setError("We could not send your inquiry. Please check your connection and try again.");
       setState("idle");
