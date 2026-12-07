@@ -5,6 +5,8 @@ import styles from "./TrackingConsent.module.css";
 
 const metaId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const googleId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+const googleAdsTagId = "AW-966610935";
+const googleConversionId = googleId ?? googleAdsTagId;
 const googleLabel = process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL;
 
 type TrackingWindow = Window & {
@@ -31,7 +33,7 @@ function loadScript(src: string) {
 
 export function TrackingConsent() {
   const [choice, setChoice] = useState<"accepted" | "declined" | null>(null);
-  const enabled = Boolean(metaId || googleId);
+  const enabled = Boolean(metaId || googleId || googleAdsTagId);
 
   useEffect(() => {
     if (!enabled) return;
@@ -57,20 +59,24 @@ export function TrackingConsent() {
       pixel("init", metaId);
       pixel("track", "PageView");
     }
-    if (googleId && !tracked.gtag) {
+    if (googleId || googleAdsTagId) {
       tracked.dataLayer = tracked.dataLayer ?? [];
-      tracked.gtag = (...args: unknown[]) => {
-        tracked.dataLayer?.push(args);
-      };
-      loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleId)}`);
-      tracked.gtag("js", new Date());
-      tracked.gtag("config", googleId);
+      if (!tracked.gtag) {
+        tracked.gtag = (...args: unknown[]) => {
+          tracked.dataLayer?.push(args);
+        };
+        const loaderId = googleId ?? googleAdsTagId;
+        loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(loaderId)}`);
+        tracked.gtag("js", new Date());
+      }
+      if (googleId) tracked.gtag("config", googleId);
+      if (googleId !== googleAdsTagId) tracked.gtag("config", googleAdsTagId);
     }
 
     const onLead = () => {
       if (metaId) tracked.fbq?.("track", "Lead");
-      if (googleId && googleLabel)
-        tracked.gtag?.("event", "conversion", { send_to: `${googleId}/${googleLabel}` });
+      if (googleLabel)
+        tracked.gtag?.("event", "conversion", { send_to: `${googleConversionId}/${googleLabel}` });
     };
     window.addEventListener("surabhi:lead-success", onLead);
     return () => window.removeEventListener("surabhi:lead-success", onLead);
