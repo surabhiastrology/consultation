@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import styles from "./TrackingConsent.module.css";
+import { useEffect } from "react";
 
 const metaId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const googleId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
@@ -14,6 +13,7 @@ type TrackingWindow = Window & {
   _fbq?: PixelFunction;
   gtag?: (...args: unknown[]) => void;
   dataLayer?: unknown[];
+  __surabhiConfiguredGoogleIds?: Set<string>;
 };
 
 type PixelFunction = ((...args: unknown[]) => void) & {
@@ -32,18 +32,9 @@ function loadScript(src: string) {
 }
 
 export function TrackingConsent() {
-  const [choice, setChoice] = useState<"accepted" | "declined" | null>(null);
-  const enabled = Boolean(metaId || googleId || googleAdsTagId);
-
   useEffect(() => {
-    if (!enabled) return;
-    const stored = localStorage.getItem("surabhi-analytics-consent");
-    if (stored === "accepted" || stored === "declined") queueMicrotask(() => setChoice(stored));
-  }, [enabled]);
-
-  useEffect(() => {
-    if (choice !== "accepted") return;
     const tracked = window as TrackingWindow;
+
     if (metaId && !tracked.fbq) {
       const pixel = ((...args: unknown[]) => {
         if (pixel.callMethod) pixel.callMethod(...args);
@@ -59,45 +50,39 @@ export function TrackingConsent() {
       pixel("init", metaId);
       pixel("track", "PageView");
     }
-    if (googleId || googleAdsTagId) {
+
+    const googleIds = [
+      ...new Set([googleId, googleAdsTagId].filter((id): id is string => Boolean(id))),
+    ];
+    if (googleIds.length > 0) {
       tracked.dataLayer = tracked.dataLayer ?? [];
       if (!tracked.gtag) {
         tracked.gtag = (...args: unknown[]) => {
           tracked.dataLayer?.push(args);
         };
-        const loaderId = googleId ?? googleAdsTagId;
-        loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(loaderId)}`);
+        loadScript(
+          `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleIds[0])}`,
+        );
         tracked.gtag("js", new Date());
       }
-      if (googleId) tracked.gtag("config", googleId);
-      if (googleId !== googleAdsTagId) tracked.gtag("config", googleAdsTagId);
+
+      const configuredIds = (tracked.__surabhiConfiguredGoogleIds ??= new Set<string>());
+      for (const id of googleIds) {
+        if (configuredIds.has(id)) continue;
+        tracked.gtag("config", id);
+        configuredIds.add(id);
+      }
     }
 
     const onLead = () => {
       if (metaId) tracked.fbq?.("track", "Lead");
-      if (googleLabel)
+      if (googleLabel) {
         tracked.gtag?.("event", "conversion", { send_to: `${googleConversionId}/${googleLabel}` });
+      }
     };
     window.addEventListener("surabhi:lead-success", onLead);
     return () => window.removeEventListener("surabhi:lead-success", onLead);
-  }, [choice]);
+  }, []);
 
-  if (!enabled || choice) return null;
-  const decide = (value: "accepted" | "declined") => {
-    localStorage.setItem("surabhi-analytics-consent", value);
-    setChoice(value);
-  };
-  return (
-    <div className={styles.banner} role="region" aria-label="Optional ad measurement">
-      <p>
-        May we use optional ad measurement cookies? They help us understand which ads lead to
-        inquiries. Birth and contact details are never sent in conversion events.{" "}
-        <a href="/privacy-policy">Privacy details</a>
-      </p>
-      <div>
-        <button onClick={() => decide("declined")}>Decline</button>
-        <button onClick={() => decide("accepted")}>Allow measurement</button>
-      </div>
-    </div>
-  );
+  return null;
 }
