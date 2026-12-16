@@ -1,0 +1,19 @@
+.parts {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dateParts {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.timeParts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.placeholder {
+  color: #6b7280;
+}
+@media (min-width: 640px) {
+  .parts {
+    gap: 8px;
+  }
+}

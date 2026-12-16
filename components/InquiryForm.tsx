@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, LoaderCircle, LockKeyhole } from "lucide-react";
 import { Checkbox, MenuItem, Select, TextField } from "@mui/material";
-import { MobileDatePicker } from "@mui/x-date-pickers/MobileDatePicker";
-import { MobileTimePicker } from "@mui/x-date-pickers/MobileTimePicker";
+import { AppointmentDateFields, BirthDateFields, BirthTimeFields } from "./BirthDetailsFields";
 import dayjs, { type Dayjs } from "dayjs";
 import {
   consultationLocations,
@@ -408,56 +407,25 @@ export function InquiryForm({
             These details help us understand the birth chart relevant to your question.
           </p>
           <div className={styles.grid}>
-            <label className={styles.field}>
-              Date of birth <span>*</span>
-              <MobileDatePicker
+            <div className={styles.field}>
+              <span>
+                Date of birth <span>*</span>
+              </span>
+              <BirthDateFields
                 value={birthDate}
-                onChange={(value) => setBirthDate(value?.isValid() ? value : null)}
-                format="DD/MM/YYYY"
-                views={["year", "month", "day"]}
-                openTo="year"
-                yearsOrder="desc"
-                minDate={dayjs("1900-01-01")}
-                maxDate={dayjs(minDate)}
-                slotProps={{
-                  textField: {
-                    required: true,
-                    error: !!fieldErrors.birthDate,
-                    sx: controlSx,
-                    slotProps: {
-                      htmlInput: {
-                        "aria-label": "Date of birth",
-                        "aria-describedby": fieldErrors.birthDate ? "birthDate-error" : undefined,
-                      },
-                    },
-                  },
-                }}
+                onChange={setBirthDate}
+                error={!!fieldErrors.birthDate}
               />
               <FieldError name="birthDate" errors={fieldErrors} />
-            </label>
+            </div>
             <div className={styles.field}>
-              <label htmlFor="birthTime">
+              <span>
                 Time of birth <span>*</span>
-              </label>
-              <MobileTimePicker
+              </span>
+              <BirthTimeFields
                 value={birthTime}
-                onChange={(value) => setBirthTime(value?.isValid() ? value : null)}
-                ampm
-                format="hh:mm A"
-                views={["hours", "minutes"]}
-                slotProps={{
-                  textField: {
-                    id: "birthTime",
-                    required: true,
-                    error: !!fieldErrors.birthTime,
-                    sx: controlSx,
-                    slotProps: {
-                      htmlInput: {
-                        "aria-describedby": fieldErrors.birthTime ? "birthTime-error" : undefined,
-                      },
-                    },
-                  },
-                }}
+                onChange={setBirthTime}
+                error={!!fieldErrors.birthTime}
               />
               <FieldError name="birthTime" errors={fieldErrors} />
               <label className={styles.checkboxSmall}>
@@ -621,32 +589,18 @@ export function InquiryForm({
             </p>
           )}
           <div className={styles.grid}>
-            <label className={styles.field}>
-              Preferred date <span>*</span>
-              <MobileDatePicker
+            <div className={styles.field}>
+              <span>
+                Preferred date <span>*</span>
+              </span>
+              <AppointmentDateFields
                 value={preferredDate}
-                onChange={(value) => setPreferredDate(value?.isValid() ? value : null)}
-                format="DD/MM/YYYY"
-                views={["year", "month", "day"]}
-                minDate={dayjs(minDate)}
-                slotProps={{
-                  textField: {
-                    required: true,
-                    error: !!fieldErrors.preferredDate,
-                    sx: controlSx,
-                    slotProps: {
-                      htmlInput: {
-                        "aria-label": "Preferred appointment date",
-                        "aria-describedby": fieldErrors.preferredDate
-                          ? "preferredDate-error"
-                          : undefined,
-                      },
-                    },
-                  },
-                }}
+                onChange={setPreferredDate}
+                minDate={minDate}
+                error={!!fieldErrors.preferredDate}
               />
               <FieldError name="preferredDate" errors={fieldErrors} />
-            </label>
+            </div>
             <label className={styles.field}>
               Preferred time window <span>*</span>
               <Select
