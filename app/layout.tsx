@@ -37,6 +37,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${cormorant.variable} ${karla.variable}`}>
       <body>
         <Providers>
+          <script
+            async
+            src="https://www.googletagmanager.com/gtag/js?id=AW-966610935"/>
+          <script
+            dangerouslySetInnerHTML={{__html:`window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new/**/Date());gtag('config','AW-966610935');`}}/>
           {children}
           <TrackingConsent />
         </Providers>
